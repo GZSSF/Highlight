@@ -1,0 +1,46 @@
+-- ESP Highlight PRO (Outline rojo)
+-- Funciona automático y permanente
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- CONFIG
+local OUTLINE_COLOR = Color3.fromRGB(255, 0, 0)
+local FILL_TRANSPARENCY = 1 -- jugador invisible
+local OUTLINE_TRANSPARENCY = 0 -- borde visible
+
+-- crear highlight
+local function applyESP(player)
+	if player == LocalPlayer then return end
+
+	local function onCharacter(char)
+		-- evitar duplicados
+		if char:FindFirstChild("ESP_Highlight") then return end
+
+		local hl = Instance.new("Highlight")
+		hl.Name = "ESP_Highlight"
+		hl.Adornee = char
+		hl.FillColor = OUTLINE_COLOR
+		hl.FillTransparency = FILL_TRANSPARENCY
+		hl.OutlineColor = OUTLINE_COLOR
+		hl.OutlineTransparency = OUTLINE_TRANSPARENCY
+		hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		hl.Parent = char
+	end
+
+	if player.Character then
+		onCharacter(player.Character)
+	end
+
+	player.CharacterAdded:Connect(onCharacter)
+end
+
+-- aplicar a jugadores actuales
+for _, plr in ipairs(Players:GetPlayers()) do
+	applyESP(plr)
+end
+
+-- jugadores nuevos
+Players.PlayerAdded:Connect(function(plr)
+	applyESP(plr)
+end)
